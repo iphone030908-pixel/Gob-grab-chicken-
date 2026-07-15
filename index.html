@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Restaurant Management System V6</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Helvetica Neue', Helvetica, Arial, 'Sukhumvit Tadmai', sans-serif; }
+        body { background-color: #f8fafc; margin: 0; padding: 30px 20px; color: #1e293b; }
+        .container { max-width: 1280px; margin: 0 auto; }
+        
+        .main-header { text-align: center; margin-bottom: 40px; }
+        .main-header h1 { font-size: 28px; font-weight: 600; color: #0f172a; margin: 0; letter-spacing: 1px; }
+        .main-header p { font-size: 14px; color: #64748b; margin: 5px 0 0 0; text-transform: uppercase; letter-spacing: 2px; }
+        
+        h2 { font-size: 18px; font-weight: 600; color: #0f172a; margin-top: 0; margin-bottom: 20px; border-left: 3px solid #d4af37; padding-left: 10px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+        
+        .card { background: white; padding: 30px; border-radius: 16px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03); margin-bottom: 25px; border: 1px solid #f1f5f9; }
+        
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; }
+        input, select { width: 100%; padding: 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 15px; background-color: #fff; color: #0f172a; transition: all 0.2s; }
+        input:focus, select:focus { outline: none; border-color: #d4af37; box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15); }
+        
+        button { background-color: #0f172a; color: white; border: none; padding: 14px 20px; font-size: 15px; border-radius: 8px; cursor: pointer; transition: all 0.2s; width: 100%; font-weight: 600; letter-spacing: 0.5px; }
+        button:hover { background-color: #1e293b; transform: translateY(-1px); }
+        button.success { background-color: #d4af37; color: #0f172a; }
+        button.success:hover { background-color: #c5a028; }
+        button.danger { background-color: #fff; color: #ef4444; border: 1px solid #fecaca; }
+        button.danger:hover { background-color: #fef2f2; }
+        
+        .table-responsive { overflow-x: auto; margin-top: 15px; border-radius: 8px; border: 1px solid #e2e8f0; }
+        table { width: 100%; border-collapse: collapse; min-width: 700px; background: white; }
+        th, td { padding: 16px; text-align: left; font-size: 14px; border-bottom: 1px solid #f1f5f9; }
+        th { background-color: #f8fafc; color: #475569; font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        .status-btn { padding: 6px 12px; border-radius: 6px; border: 1px solid #e2e8f0; font-size: 12px; cursor: pointer; font-weight: 600; margin-right: 4px; background: #fff; color: #64748b; }
+        .status-waiting { border-color: #fef08a; color: #a16207; background: #fef9c3; }
+        .status-done { border-color: #bbf7d0; color: #15803d; background: #dcfce7; }
+        .status-cancel { border-color: #fecaca; color: #b91c1c; background: #fee2e2; }
+        
+        .dashboard-values { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .val-box { background: #fff; padding: 24px; border-radius: 12px; text-align: center; border: 1px solid #e2e8f0; }
+        .val-box h3 { margin: 0 0 10px 0; font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+        .val-box p { margin: 0; font-size: 26px; font-weight: 600; color: #0f172a; }
+        
+        .filter-group { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        .filter-group input, .filter-group select { width: auto; min-width: 200px; padding: 10px 14px; font-size: 14px; border-radius: 6px; }
+        
+        /* Badge for financial movement */
+        .badge { padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        .badge-out { background-color: #fee2e2; color: #ef4444; }
+        .badge-in { background-color: #dcfce7; color: #10b981; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="main-header">
+        <h1>MAISON DE CUISINE</h1>
+        <p>Management & POS System</p>
+    </div>
+    
+    <div class="card">
+        <h2>สรุปผลการดำเนินงานวันนี้</h2>
+        <div class="dashboard-values">
+            <div class="val-box">
+                <h3>ปริมาณการขาย</h3>
+                <p id="total-boxes">0 กล่อง</p>
+            </div>
+            <div class="val-box">
+                <h3>ยอดขายรวม</h3>
+                <p id="total-revenue">฿0.00</p>
+            </div>
+            <div class="val-box">
+                <h3>เงินหมุนเวียนออก (สต็อก/ดึงเงิน)</h3>
+                <p id="total-cost">฿0.00</p>
+            </div>
+            <div class="val-box">
+                <h3>กำไรคงเหลือสุทธิ</h3>
+                <p id="total-profit" style="color: #d4af37;">฿0.00</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="card">
+            <h2>บันทึกรายการคำสั่งซื้อใหม่</h2>
+            <form id="order-form">
+                <div class="form-group">
+                    <label for="customer-name">ข้อมูลลูกค้า / บันทึกเพิ่มเติม</label>
+                    <input type="text" id="customer-name" placeholder="ระบุชื่อลูกค้า หรือข้อมูลโต๊ะ">
+                </div>
+                <div class="form-group">
+                    <label for="date-input">วันที่ทำรายการ</label>
+                    <input type="date" id="date-input">
+                </div>
+                <div class="form-group">
+                    <label for="menu-select">เลือกสรรเมนูอาหาร</label>
+                    <select id="menu-select" onchange="updateBasePrice()">
+                        <optgroup label="Signature Selection (เริ่มต้น 39 บาท)">
+                            <option value="ไก่ทอดน้ำจิ้มแจ่ว" data-price="39">ไก่ทอดน้ำจิ้มแจ่ว</option>
+                            <option value="ไก่ทอดราดซอสเทริยากิ" data-price="39">ไก่ทอดราดซอสเทริยากิ</option>
+                            <option value="ไก่ทอดราดซอสหมาล่า" data-price="39">ไก่ทอดราดซอสหมาล่า</option>
+                        </optgroup>
+                        <optgroup label="Premium Selection (เริ่มต้น 50 บาท)">
+                            <option value="ไก่ทอดราดแกงเขียวหวาน" data-price="50">ไก่ทอดราดแกงเขียวหวาน</option>
+                            <option value="ยำไก่แซ่บ" data-price="50">ยำไก่แซ่บ</option>
+                            <option value="ข้าวหมูกะปิไข่เจียว/ไข่ดาว" data-price="50">ข้าวหมูกะปิไข่เจียว/ไข่ดาว</option>
+                            <option value="ข้าวยำไก่แซ่บ" data-price="50">ข้าวยำไก่แซ่บ</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="grid" style="gap: 15px; margin-bottom: 0;">
+                    <div class="form-group">
+                        <label for="price-type-select">ประเภทราคา</label>
+                        <select id="price-type-select" onchange="toggleCustomPrice()">
+                            <option value="normal">ราคามาตรฐานเมนู</option>
+                            <option value="custom">ราคาพิเศษกำหนดเอง</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="final-price-input">ราคาต่อหน่วย (บาท)</label>
+                        <input type="number" id="final-price-input" value="39">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="qty-input">จำนวนสุทธิ</label>
+                    <input type="number" id="qty-input" value="1" min="1">
+                </div>
+                <button type="button" class="success" onclick="addOrder()">บันทึกออเดอร์เข้าระบบ</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>จัดการสต็อก / เงินหมุนเวียนร้าน</h2>
+            <form id="stock-form">
+                <div class="form-group">
+                    <label for="stock-date">วันที่ทำรายการ</label>
+                    <input type="date" id="stock-date">
+                </div>
+                <div class="form-group">
+                    <label for="flow-type">ประเภทรายการเงิน</label>
+                    <select id="flow-type">
+                        <option value="expense">[-] ซื้อวัตถุดิบ / สต็อกหมดซื้อเพิ่ม</option>
+                        <option value="takeout">[-] ดึงเงินร้านไปใช้ส่วนตัว / ไปกินข้าว</option>
+                        <option value="return">[+] คืนเงินร้าน / ใส่เงินเข้าร้านเพิ่ม</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="item-name">รายละเอียดรายการ</label>
+                    <input type="text" id="item-name" placeholder="เช่น ซื้อไก่ 3 โล, ยืมเงินไปกินส้มตำ, คืนเงินยืมกินข้าว">
+                </div>
+                <div class="form-group">
+                    <label for="item-cost">จำนวนเงิน (บาท)</label>
+                    <input type="number" id="item-cost" placeholder="0.00" value="0">
+                </div>
+                <button type="button" onclick="addStockItem()">บันทึกรายการบัญชี</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>ประวัติรายการคำสั่งซื้ออาหาร</h2>
+        <div class="filter-group">
+            <input type="text" id="search-order" placeholder="🔍 ค้นหาตามชื่อลูกค้า หรือ เมนู..." oninput="updateDashboard()">
+            <select id="filter-date-type" onchange="updateDashboard()">
+                <option value="all">แสดงประวัติทั้งหมด</option>
+                <option value="today" selected>แสดงเฉพาะวันนี้</option>
+            </select>
+        </div>
+        
+        <div class="table-responsive">
+            <table id="order-table">
+                <thead>
+                    <tr>
+                        <th>วันที่</th>
+                        <th>ลูกค้า/บันทึก</th>
+                        <th>รายการเมนู</th>
+                        <th>ราคาต่อชิ้น</th>
+                        <th>จำนวน</th>
+                        <th>รวมมูลค่า</th>
+                        <th>การจัดการสถานะ</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>ประวัติคลังสินค้า และ รายการเงินหมุนเวียน (บวก/ลบ)</h2>
+        <div class="table-responsive">
+            <table id="stock-table">
+                <thead>
+                    <tr>
+                        <th>วันที่</th>
+                        <th>ประเภท</th>
+                        <th>รายละเอียดรายการ</th>
+                        <th>มูลค่าเงิน</th>
+                        <th>การจัดการ</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <div style="margin-top: 25px; text-align: right;">
+            <button onclick="clearAllData()" class="danger" style="width: auto; padding: 10px 20px;">ล้างฐานข้อมูลระบบทั้งหมด</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let orders = JSON.parse(localStorage.getItem('orders_luxury_v6')) || [];
+    let stockItems = JSON.parse(localStorage.getItem('stock_luxury_v6')) || [];
+
+    function setDefaultDates() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('date-input').value = today;
+        document.getElementById('stock-date').value = today;
+    }
+
+    function updateBasePrice() {
+        const menuSelect = document.getElementById('menu-select');
+        const priceType = document.getElementById('price-type-select');
+        const priceInput = document.getElementById('final-price-input');
+        if (priceType.value === 'normal') {
+            priceInput.value = menuSelect.options[menuSelect.selectedIndex].getAttribute('data-price');
+        }
+    }
+
+    function toggleCustomPrice() {
+        const priceType = document.getElementById('price-type-select');
+        const priceInput = document.getElementById('final-price-input');
+        if (priceType.value === 'custom') {
+            priceInput.readOnly = false;
+            priceInput.focus();
+            priceInput.select();
+        } else {
+            priceInput.readOnly = true;
+            updateBasePrice();
+        }
+    }
+
+    function updateDashboard() {
+        let totalBoxes = 0;
+        let totalRevenue = 0;
+        let totalOutFlow = 0; // เงินไหลออก (ซื้อของ + ดึงเงิน)
+        let totalInFlow = 0;  // เงินไหลเข้าเพิ่มเติม (คืนเงิน)
+
+        orders.forEach(order => {
+            if (order.status !== 'cancel') {
+                totalBoxes += parseInt(order.qty);
+                totalRevenue += parseFloat(order.totalPrice);
+            }
+        });
+
+        stockItems.forEach(item => {
+            if (item.type === 'expense' || item.type === 'takeout') {
+                totalOutFlow += parseFloat(item.cost);
+            } else if (item.type === 'return') {
+                totalInFlow += parseFloat(item.cost);
+            }
+        });
+
+        // กำไรสุทธิ = ยอดขายรวม + เงินที่เอามาคืน - เงินที่เอาออกไป (ซื้อของ/ยืม)
+        let profit = totalRevenue + totalInFlow - totalOutFlow;
+
+        document.getElementById('total-boxes').innerText = totalBoxes + " กล่อง";
+        document.getElementById('total-revenue').innerText = "฿" + totalRevenue.toLocaleString('th-TH', {minimumFractionDigits: 2});
+        document.getElementById('total-cost').innerText = "฿" + (totalOutFlow - totalInFlow).toLocaleString('th-TH', {minimumFractionDigits: 2});
+        document.getElementById('total-profit').innerText = "฿" + profit.toLocaleString('th-TH', {minimumFractionDigits: 2});
+        
+        if (profit < 0) {
+            document.getElementById('total-profit').style.color = '#ef4444';
+        } else {
+            document.getElementById('total-profit').style.color = '#d4af37';
+        }
+
+        renderTables();
+        localStorage.setItem('orders_luxury_v6', JSON.stringify(orders));
+        localStorage.setItem('stock_luxury_v6', JSON.stringify(stockItems));
+    }
+
+    function addOrder() {
+        const customerName = document.getElementById('customer-name').value.trim() || "Walk-in Customer";
+        const dateInput = document.getElementById('date-input').value;
+        const menuSelect = document.getElementById('menu-select').value;
+        const finalPrice = parseFloat(document.getElementById('final-price-input').value);
+        const qty = parseInt(document.getElementById('qty-input').value);
+
+        if(isNaN(finalPrice) || qty <= 0) {
+            alert('โปรดตรวจสอบความถูกต้องของข้อมูลราคาและจำนวน');
+            return;
+        }
+
+        orders.push({
+            id: Date.now(),
+            date: dateInput,
+            customer: customerName,
+            menu: menuSelect,
+            pricePerUnit: finalPrice,
+            qty: qty,
+            totalPrice: finalPrice * qty,
+            status: 'waiting'
+        });
+
+        updateDashboard();
+        document.getElementById('customer-name').value = '';
+        document.getElementById('qty-input').value = '1';
+    }
+
+    function changeStatus(orderId, newStatus) {
+        const order = orders.find(o => o.id === orderId);
+        if (order) {
+            order.status = newStatus;
+            updateDashboard();
+        }
+    }
+
+    function addStockItem() {
+        const stockDate = document.getElementById('stock-date').value;
+        const flowType = document.getElementById('flow-type').value;
+        const itemName = document.getElementById('item-name').value.trim();
+        const itemCost = parseFloat(document.getElementById('item-cost').value);
+
+        if(!itemName || isNaN(itemCost) || itemCost < 0) {
+            alert('โปรดตรวจสอบรายละเอียดข้อมูลและจำนวนเงิน');
+            return;
+        }
+
+        stockItems.push({
+            id: Date.now(),
+            date: stockDate,
+            type: flowType,
+            name: itemName,
+            cost: itemCost
+        });
+
+        updateDashboard();
+        document.getElementById('item-name').value = '';
+        document.getElementById('item-cost').value = '0';
+    }
+
+    function deleteStock(id) {
+        if(confirm('ยืนยันการลบรายการนี้?')) {
+            stockItems = stockItems.filter(item => item.id !== id);
+            updateDashboard();
+        }
+    }
+
+    function renderTables() {
+        const orderBody = document.querySelector('#order-table tbody');
+        orderBody.innerHTML = '';
+        
+        const searchQuery = document.getElementById('search-order').value.toLowerCase();
+        const dateFilter = document.getElementById('filter-date-type').value;
+        const todayStr = new Date().toISOString().split('T')[0];
+
+        [...orders].reverse().forEach(order => {
+            const matchesSearch = order.customer.toLowerCase().includes(searchQuery) || order.menu.toLowerCase().includes(searchQuery);
+            const matchesDate = dateFilter === 'all' || order.date === todayStr;
+
+            if (matchesSearch && matchesDate) {
+                let trStyle = "";
+                if (order.status === 'done') trStyle = "style='color: #64748b; background-color: #f8fafc;'";
+                if (order.status === 'cancel') trStyle = "style='color: #cbd5e1; text-decoration: line-through;'";
+
+                orderBody.innerHTML += `<tr ${trStyle}>
+                    <td>${order.date}</td>
+                    <td><strong>${order.customer}</strong></td>
+                    <td>${order.menu}</td>
+                    <td>฿${order.pricePerUnit.toFixed(2)}</td>
+                    <td>${order.qty}</td>
+                    <td><strong>฿${order.totalPrice.toFixed(2)}</strong></td>
+                    <td>
+                        <button class="status-btn ${order.status === 'waiting' ? 'status-waiting' : ''}" onclick="changeStatus(${order.id}, 'waiting')">Pending</button>
+                        <button class="status-btn ${order.status === 'done' ? 'status-done' : ''}" onclick="changeStatus(${order.id}, 'done')">Served</button>
+                        <button class="status-btn ${order.status === 'cancel' ? 'status-cancel' : ''}" onclick="changeStatus(${order.id}, 'cancel')">Void</button>
+                    </td>
+                </tr>`;
+            }
+        });
+
+        const stockBody = document.querySelector('#stock-table tbody');
+        stockBody.innerHTML = '';
+        [...stockItems].reverse().forEach(item => {
+            let typeText = "";
+            let typeBadge = "";
+            let costPrefix = "";
+
+            if(item.type === 'expense') {
+                typeText = "ซื้อวัตถุดิบ/สต็อก";
+                typeBadge = "badge-out";
+                costPrefix = "- ฿";
+            } else if(item.type === 'takeout') {
+                typeText = "ดึงเงินร้านไปใช้";
+                typeBadge = "badge-out";
+                costPrefix = "- ฿";
+            } else if(item.type === 'return') {
+                typeText = "คืนเงินร้าน";
+                typeBadge = "badge-in";
+                costPrefix = "+ ฿";
+            }
+
+            stockBody.innerHTML += `<tr>
+                <td>${item.date}</td>
+                <td><span class="badge ${typeBadge}">${typeText}</span></td>
+                <td>${item.name}</td>
+                <td><strong>${costPrefix}${item.cost.toFixed(2)}</strong></td>
+                <td><button onclick="deleteStock(${item.id})" class="status-btn" style="color:#ef4444; border-color:#fecaca;">Remove</button></td>
+            </tr>`;
+        });
+    }
+
+    function clearAllData() {
+        if(confirm('ระบบจะทำการล้างฐานข้อมูลทั้งหมดอย่างถาวร ยืนยันการทำรายการ?')) {
+            orders = [];
+            stockItems = [];
+            updateDashboard();
+        }
+    }
+
+    setDefaultDates();
+    updateBasePrice();
+    document.getElementById('final-price-input').readOnly = true;
+    updateDashboard();
+</script>
+</body>
+</html>
